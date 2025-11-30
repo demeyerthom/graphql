@@ -130,6 +130,7 @@ type VariableDefinition struct {
 	Variable     *Variable
 	Type         Type
 	DefaultValue Value
+	Directives   []*Directive
 }
 
 func NewVariableDefinition(vd *VariableDefinition) *VariableDefinition {

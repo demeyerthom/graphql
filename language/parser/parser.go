@@ -260,9 +260,10 @@ func parseVariableDefinitions(parser *Parser) ([]*ast.VariableDefinition, error)
  */
 func parseVariableDefinition(parser *Parser) (interface{}, error) {
 	var (
-		variable *ast.Variable
-		ttype    ast.Type
-		err      error
+		variable   *ast.Variable
+		ttype      ast.Type
+		err        error
+		directives []*ast.Directive
 	)
 	start := parser.Token.Start
 	if variable, err = parseVariable(parser); err != nil {
@@ -282,11 +283,15 @@ func parseVariableDefinition(parser *Parser) (interface{}, error) {
 			return nil, err
 		}
 	}
+	if directives, err = parseDirectives(parser); err != nil {
+		return nil, err
+	}
 	return ast.NewVariableDefinition(&ast.VariableDefinition{
 		Variable:     variable,
 		Type:         ttype,
 		DefaultValue: defaultValue,
 		Loc:          loc(parser, start),
+		Directives:   directives,
 	}), nil
 }
 
@@ -1562,7 +1567,8 @@ func unexpectedEmpty(parser *Parser, beginLoc int, openKind, closeKind lexer.Tok
 	return gqlerrors.NewSyntaxError(parser.Source, beginLoc, description)
 }
 
-//  Returns list of parse nodes, determined by
+//	Returns list of parse nodes, determined by
+//
 // the parseFn. This list begins with a lex token of openKind
 // and ends with a lex token of closeKind. Advances the parser
 // to the next lex token after the closing token.
